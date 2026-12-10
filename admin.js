@@ -443,7 +443,19 @@
       '<div class="field"><label>اكتبها تاني</label><input id="st-newpass2" dir="ltr" value="" autocomplete="new-password"></div>' +
       '<div class="row-actions"><button class="btn btn-gold" id="st-encdl">نزّل ملف البيانات المشفّر</button></div>' +
       '<p class="small muted">الملف ده فيه كل تعديلاتك اللي في المتصفح، ومفيش نسخة مفتوحة منه على الموقع.</p>' +
+      '<hr style="border:0;border-top:1px solid #eee;margin:1rem 0">' +
+      '<p class="small">الجهاز ده بيفضل مفتوح ٣٠ يوم بعد أول مرة تدخل بكلمة السر. لو عايز تقفله على الجهاز ده حالًا، اضغط الزر.</p>' +
+      '<div class="row-actions"><button class="btn btn-ghost" id="st-lockdevice" type="button">اقفل الموقع على الجهاز ده</button></div>' +
       '</div>';
+  }
+
+  function bindLockDevice() {
+    var b = document.getElementById('st-lockdevice');
+    if (!b) return;
+    b.onclick = function () {
+      if (!confirm('هيطلب كلمة السر تاني على الجهاز ده. تكمل؟')) return;
+      if (window.S2K && window.S2K.lockDevice) window.S2K.lockDevice();
+    };
   }
 
   function settingsPage(parts) {
@@ -506,6 +518,8 @@
         });
       });
     };
+
+    bindLockDevice();
 
     var dl = document.getElementById('st-encdl');
     if (dl) dl.onclick = function () {

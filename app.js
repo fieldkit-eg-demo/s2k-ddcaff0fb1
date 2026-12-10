@@ -476,14 +476,13 @@
     return DB.products.some(function (p) { return p.active !== false && match(p); });
   }
   function departments() {
-    return (DB.departments || []).filter(function (d) {
-      return !d.hidden && hasLive(function (p) { return p.deptId === d.id; });
-    }).slice().sort(function (x, y) { return (x.sort || 0) - (y.sort || 0); });
+    return (DB.departments || []).filter(function (d) { return !d.hidden; })
+      .slice().sort(function (x, y) { return (x.sort || 0) - (y.sort || 0); });
   }
   function deptName(lang, d) { return d ? (lang === 'en' ? (d.en || d.ar) : (d.ar || d.en)) : ''; }
   function catsOf(deptId) {
     return DB.categories.filter(function (c) {
-      return c.deptId === deptId && hasLive(function (p) { return p.categoryId === c.id; });
+      return c.deptId === deptId && (c.ar || c.en);
     }).sort(function (x, y) { return (x.sort || 0) - (y.sort || 0); });
   }
   function deptBySlug(slug) { return departments().filter(function (d) { return d.slug === slug; })[0] || null; }
@@ -574,8 +573,7 @@
     var drawerLinks = [
       ['/' + lang + '/shop', lang === 'en' ? 'New arrivals' : 'وصل حديثاً', 'new'],
       ['/' + lang + '/shop?sort=best', lang === 'en' ? 'Best sellers' : 'الأكثر مبيعاً', ''],
-      ['/' + lang + '/wish', t(lang, 'wish_link'), ''],
-      [(lang === 'en' ? '/ar' : '/en') + (location.hash || '').slice(4), lang === 'en' ? 'العربية' : 'English', 'lang']
+      ['/' + lang + '/wish', t(lang, 'wish_link'), '']
     ];
     var head = opts.plain ? '' : (
       '<div class="strip"><div class="wrap">' +
@@ -624,15 +622,11 @@
         '</div>' +
         '<div class="drawer-tools">' +
           '<form class="drawer-search" id="drawer-search"><input name="q" placeholder="' + esc(lang === 'en' ? 'Search products' : 'ابحث عن منتج') + '" aria-label="' + esc(t(lang, 'search_placeholder')) + '">' + ICON.search + '</form>' +
-          '<div class="dt-label">' + esc(lang === 'en' ? 'Sort by' : 'الترتيب') + '</div>' +
-          sortOptions(lang).map(function (o) {
-            return '<a class="dt-sort' + (curSort === o[0] ? ' on' : '') + '" href="' + sortHref(o[0]) + '">' + esc(o[1]) + '</a>';
-          }).join('') +
         '</div>' +
         '<nav class="drawer-nav">' +
           drawerLinks.map(function (it) {
             return '<a href="#' + it[0] + '">' + esc(it[1]) +
-              (it[2] === 'new' ? '<span class="tag-new">NEW</span>' : '') + ICON.chev + '</a>';
+              (it[2] === 'new' ? '<span class="tag-new">NEW</span>' : '') + '</a>';
           }).join('') +
           departments().map(function (d) {
             return '<details class="acc"><summary>' + esc(deptName(lang, d)) + ICON.chev + '</summary>' +
@@ -643,7 +637,7 @@
                 }).join('') +
               '</div></details>';
           }).join('') +
-          '<a href="#/' + lang + '/shop?view=list" class="tag-sale">' + (lang === 'en' ? 'Sale' : 'أوفر') + ICON.chev + '</a>' +
+          '<a href="#/' + lang + '/shop?view=list" class="tag-sale">' + (lang === 'en' ? 'Sale' : 'أوفر') + '</a>' +
         '</nav>' +
         '<div class="drawer-foot">' +
           '<a href="#/admin" style="display:flex;align-items:center;gap:8px;font-weight:800">' + ICON.user + esc(lang === 'en' ? 'Sign in' : 'تسجيل الدخول') + '</a>' +
@@ -912,27 +906,29 @@
     var ed = active.filter(function (p) { return (p.images || []).length; }).slice(2, 4);
     var top = homePicks(active, 6);
     var body =
-      '<section class="promo-strip"><div class="ps-in">' +
-        '<span class="ps-kick">' + esc(lang === 'en' ? 'LIMITED TIME' : 'عرض لفترة محدودة') + '</span>' +
-        '<span class="ps-main">' + esc(lang === 'en' ? 'UP TO ' + Math.min(40, topPct || 40) + '% OFF' : 'خصم لحد ' + Math.min(40, topPct || 40) + '%') + '</span>' +
-        '<a class="ps-link" href="#/' + lang + '/shop">' + esc(lang === 'en' ? 'Shop the offers' : 'شوف العروض') + '</a>' +
-      '</div></section>' +
+      '<section class="hero"><div class="wrap"><div class="hero-in">' +
+        '<img class="hero-logo" src="' + esc(s.logo || '') + '" alt="' + esc(lang === 'en' ? s.storeNameEn : s.storeNameAr) + '" onerror="this.style.display=\'none\'">' +
+        '<h1 class="hero-name">' + esc(lang === 'en' ? (s.storeNameEn || s.storeNameAr) : (s.storeNameAr || s.storeNameEn)) + '</h1>' +
+        '<div class="hero-tag">' + esc(lang === 'en' ? s.taglineEn : s.taglineAr) + '</div>' +
+        '<a class="btn btn-gold hero-cta" href="#/' + lang + '/shop">' + esc(t(lang, 'hero_cta')) + '</a>' +
+      '</div></div></section>' +
+      (topPct > 0 ? '<section class="promo-strip"><div class="ps-in">' +
+        '<span class="ps-kick">' + esc(lang === 'en' ? 'SAVINGS' : 'أوفر') + '</span>' +
+        '<span class="ps-main">' + esc(lang === 'en' ? 'UP TO ' + topPct + '% OFF' : 'خصم لحد ' + topPct + '%') + '</span>' +
+        '<a class="ps-link" href="#/' + lang + '/shop?sort=most_off">' + esc(lang === 'en' ? 'Shop the offers' : 'شوف العروض') + '</a>' +
+      '</div></section>' : '') +
+      '<section class="dept-row"><div class="wrap"><div class="dr-scroll">' + catTiles.map(function (d) {
+        var img = d.image || catImage(catsOf(d.id)[0] || {});
+        return '<a class="dr-item" href="#/' + lang + '/d/' + esc(d.slug) + '">' +
+          '<span class="dr-ph' + (img ? '' : ' ph-empty') + '">' + (img ? '<img loading="lazy" decoding="async" src="' + esc(imgW(img, 200)) + '" alt="">' : MARK.seal()) + '</span>' +
+          '<span class="dr-lbl">' + esc(deptName(lang, d)) + '</span></a>';
+      }).join('') + '</div></div></section>' +
       '<section class="sec sec-first"><div class="wrap">' +
         '<div class="sec-head"><h2>' + esc(lang === 'en' ? 'Shop our pieces' : 'منتجات من المتجر') + '</h2>' +
           '<a class="link" href="#/' + lang + '/shop">' + esc(lang === 'en' ? 'View all' : 'عرض الكل') + '</a></div>' +
         '<div class="prod-grid">' + top.map(function (p) { return productCard(lang, p); }).join('') + '</div>' +
       '</div></section>' +
-      '<section class="sec"><div class="wrap">' +
-        '<div class="sec-head"><h2>' + esc(lang === 'en' ? 'Shop by category' : 'تسوق حسب الفئة') + '</h2>' +
-          '<a class="link" href="#/' + lang + '/shop">' + esc(t(lang, 'view_all')) + '</a></div>' +
-        '<div class="cat-grid dept-grid">' + catTiles.map(function (d) {
-          var img = d.image || catImage(catsOf(d.id)[0] || {});
-          return '<a class="cat-tile" href="#/' + lang + '/d/' + esc(d.slug) + '">' +
-            '<div class="ph' + (img ? '' : ' ph-empty') + '">' + (img ? '<img loading="lazy" decoding="async" src="' + esc(imgW(img, 400)) + '" alt="' + esc(deptName(lang, d)) + '">' : MARK.seal()) + '</div>' +
-            '<div class="lbl">' + esc(deptName(lang, d)) + ICON.chev + '</div></a>';
-        }).join('') + '</div>' +
-      '</div></section>' +
-      '<section class="sec"><div class="wrap">' +
+            '<section class="sec"><div class="wrap">' +
         '<div class="sec-head"><h2>' + esc(lang === 'en' ? 'Shop by price' : 'تسوق حسب السعر') + '</h2></div>' +
         '<div class="price-grid">' + bands.map(function (b, i) {
           var p = active[i + 3] || active[i] || {};

@@ -237,6 +237,13 @@
     return '+' + d;
   }
   function telHref(v) { return 'tel:+' + digitsOf(v); }
+  // Egyptian mobile: strip spaces, dashes and a +20 or 0020 prefix, then 010/011/012/015 + 8 digits
+  function egMobile(v) {
+    var d = String(v || '').replace(/[\s\-()\u2013\u2014.]/g, '');
+    if (d.indexOf('+20') === 0) d = '0' + d.slice(3);
+    else if (d.indexOf('0020') === 0) d = '0' + d.slice(4);
+    return /^01[0125][0-9]{8}$/.test(d) ? d : '';
+  }
   function waHref(v, text) { return 'https://wa.me/' + digitsOf(v) + (text ? '?text=' + encodeURIComponent(text) : ''); }
   function waOrderHref(lang) {
     var L = [];
@@ -1638,7 +1645,7 @@
       '<p class="muted small">' + esc(t(lang, 'checkout_sub')) + '</p>' +
       '<div class="cart-checkout"><form id="co-form" novalidate>' +
         '<div class="panel"><div class="field"><label for="f-name">' + esc(t(lang, 'f_name')) + '</label><input id="f-name" required></div>' +
-        '<div class="field-row"><div class="field"><label for="f-phone">' + esc(t(lang, 'f_phone')) + '</label><input id="f-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required></div>' +
+        '<div class="field-row"><div class="field"><label for="f-phone">' + esc(t(lang, 'f_phone')) + '</label><input id="f-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required><p class="field-err hide" id="f-phone-err"></p></div>' +
         '<div class="field"><label for="f-phone2">' + esc(t(lang, 'f_phone2')) + '</label><input id="f-phone2" type="tel" inputmode="tel"></div></div>' +
         '<div class="field"><label for="f-gov">' + esc(t(lang, 'f_gov')) + '</label><select id="f-gov" required><option value="">—</option>' +
           govs.map(function (g) { return '<option value="' + esc(g) + '">' + esc(govLabel(lang, g)) + '</option>'; }).join('') + '</select></div>' +
@@ -1678,6 +1685,11 @@
         '<div class="grand"><span>' + esc(t(lang, 'total')) + '</span><span>' + esc(money(lang, tt.subtotal + ship.fee)) + '</span></div>' +
         '<div class="small muted">' + cart.map(function (l) { var p = prodById(l.id); return p ? esc(pName(lang, p)) + ' ×' + l.qty : ''; }).join('<br>') + '</div>';
     }
+    var phoneField = document.getElementById('f-phone');
+    if (phoneField) phoneField.addEventListener('input', function () {
+      var pe = document.getElementById('f-phone-err');
+      if (pe && !pe.classList.contains('hide')) { pe.classList.add('hide'); phoneField.classList.remove('bad'); }
+    });
     gov.addEventListener('change', paint);
     paint();
     form.querySelectorAll('input[name="pay"]').forEach(function (r) {
@@ -1692,7 +1704,17 @@
       var name = document.getElementById('f-name').value.trim();
       var phone = document.getElementById('f-phone').value.trim();
       var addr = document.getElementById('f-address').value.trim();
-      if (name.length < 3 || !/^[0-9+\-\s]{8,20}$/.test(phone) || !gov.value || addr.length < 8) {
+      var perr = document.getElementById('f-phone-err');
+      var phoneEl = document.getElementById('f-phone');
+      var okPhone = !!egMobile(phone);
+      if (perr) { perr.textContent = okPhone ? '' : t(lang, 'phone_invalid'); perr.classList.toggle('hide', okPhone); }
+      if (phoneEl) phoneEl.classList.toggle('bad', !okPhone);
+      if (!okPhone) {
+        err.classList.add('hide');
+        if (phoneEl) phoneEl.focus();
+        return;
+      }
+      if (name.length < 3 || !gov.value || addr.length < 8) {
         err.textContent = t(lang, 'required');
         err.classList.remove('hide');
         return;
@@ -1778,6 +1800,19 @@
     reader.readAsDataURL(file);
   }
 
+  function waOrderMsg(lang, o) {
+    var L = [];
+    L.push((lang === 'en' ? 'New order - Saeidy 2000' : 'طلب جديد - صعيدي 2000') + ' ' + o.number);
+    o.items.forEach(function (i) {
+      L.push('- ' + (lang === 'en' ? i.nameEn : i.nameAr) + (i.size ? ' | ' + (lang === 'en' ? 'Size ' : 'مقاس ') + szLabel(lang, i.size) : '') + (i.color ? ' | ' + i.color : '') + ' | x' + i.qty + ' | ' + money(lang, Number(i.price) * i.qty));
+    });
+    L.push((lang === 'en' ? 'Total: ' : 'الإجمالي: ') + money(lang, o.total));
+    L.push((lang === 'en' ? 'Name: ' : 'الاسم: ') + (o.customer.name || ''));
+    L.push((lang === 'en' ? 'Phone: ' : 'الموبايل: ') + (o.customer.phone || ''));
+    L.push((lang === 'en' ? 'Address: ' : 'العنوان: ') + (o.customer.address || '') + ' - ' + (o.customer.governorate || ''));
+    return L.join('\n');
+  }
+
   function viewOrder(lang, number) {
     var o = DB.orders.filter(function (x) { return x.number === number; })[0];
     if (!o) return layout(lang, '404', '<section class="section"><div class="wrap"><h1>404</h1></div></section>');
@@ -1802,7 +1837,8 @@
         '<div><span>' + esc(t(lang, 'subtotal')) + '</span><span>' + esc(money(lang, o.subtotal)) + '</span></div>' +
         '<div><span>' + esc(t(lang, 'shipping')) + '</span><span>' + (o.shipping ? esc(money(lang, o.shipping)) : esc(t(lang, 'shipping_free'))) + '</span></div>' +
         '<div class="grand"><span>' + esc(t(lang, 'order_total')) + '</span><span>' + esc(money(lang, o.total)) + '</span></div></div>' +
-      '<div class="row-actions" style="justify-content:center"><a class="btn btn-ghost" href="#/' + lang + '/shop">' + esc(t(lang, 'continue_shopping')) + '</a>' +
+      '<div class="row-actions" style="justify-content:center"><a class="btn btn-gold" target="_blank" rel="noopener" href="' + esc(waHref(DB.settings.whatsapp, waOrderMsg(lang, o))) + '">' + esc(t(lang, 'contact_whatsapp')) + '</a>' +
+      '<a class="btn btn-ghost" href="#/' + lang + '/shop">' + esc(t(lang, 'continue_shopping')) + '</a>' +
       '<a class="btn btn-ghost" href="#/' + lang + '/contact">' + esc(t(lang, 'nav_contact')) + '</a></div>' +
       '</div></section>';
     return layout(lang, o.number, body);

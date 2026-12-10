@@ -1,0 +1,196 @@
+/* Saeidy 2000 — admin styles (legacy look, scoped to .admin-scope so the new storefront CSS does not collide) */
+.admin-scope { background: #f8f5ef; min-height: 100vh; }
+.admin-scope img { display: block; }
+.admin-scope a { text-decoration: none; }
+.admin-scope img { max-width: 100%; display: block; }
+.admin-scope a { color: inherit; text-decoration: none; }
+.admin-scope button { font: inherit; }
+.admin-scope h1, .admin-scope h2, .admin-scope h3, .admin-scope h4 { margin: 0 0 .5rem; line-height: 1.25; font-weight: 800; }
+.admin-scope h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+.admin-scope h2 { font-size: clamp(1.2rem, 4vw, 1.8rem); }
+.admin-scope p { margin: 0 0 .8rem; }
+.admin-scope .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+.admin-scope .muted { color: var(--muted); }
+.admin-scope .small { font-size: .85rem; }
+.admin-scope .center { text-align: center; }
+.admin-scope .hide { display: none !important; }
+.admin-scope .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .7rem 1.2rem; border-radius: 999px; border: 1px solid transparent; font-weight: 700; cursor: pointer; background: var(--ink); color: #fff; }
+.admin-scope .btn-gold { background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: #231b06; }
+.admin-scope .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.admin-scope .btn-ghost-light { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+.admin-scope .btn-block { width: 100%; }
+.admin-scope .btn-sm { min-height: 38px; padding: .35rem .8rem; font-size: .9rem; border-radius: 10px; }
+.admin-scope .btn:disabled { opacity: .45; cursor: not-allowed; }
+.admin-scope .topbar { background: var(--ink); color: #e9e2d3; font-size: .8rem; }
+.admin-scope .topbar .wrap { display: flex; gap: 1rem; justify-content: space-between; align-items: center; min-height: 38px; flex-wrap: wrap; }
+.admin-scope .topbar a { color: #e9e2d3; }
+.admin-scope .header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
+.admin-scope .header .wrap { display: flex; align-items: center; gap: .8rem; min-height: 66px; }
+.admin-scope .brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; }
+.admin-scope .brand img { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; background: var(--ink); }
+.admin-scope .nav .wrap { flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .admin-scope .nav a { padding: .55rem .55rem; font-size: .82rem; }
+}
+.admin-scope .brand small { display: block; font-weight: 400; font-size: .7rem; color: var(--muted); }
+.admin-scope .header-actions { margin-inline-start: auto; display: flex; align-items: center; gap: .5rem; }
+.admin-scope .icon-btn { display: inline-flex; align-items: center; gap: .35rem; min-height: 42px; padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.admin-scope .cart-count { background: var(--gold); color: #231b06; border-radius: 999px; padding: 0 .45rem; font-size: .75rem; }
+.admin-scope .nav { background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.admin-scope .nav .wrap { display: flex; gap: .2rem; }
+.admin-scope .nav a { padding: .7rem .8rem; font-size: .9rem; font-weight: 700; white-space: nowrap; color: #3d3529; border-bottom: 2px solid transparent; }
+.admin-scope .nav a.on { color: var(--ink); border-bottom-color: var(--gold); }
+.admin-scope .hero { background: radial-gradient(circle at 50% 0%, #2b2318, #0f0d0b 70%); color: #f3ecdd; padding: 2.4rem 0 2.8rem; text-align: center; }
+.admin-scope .hero-logo { width: 150px; height: 150px; margin: 0 auto 1rem; border-radius: 50%; background: #100d09; border: 1px solid rgba(201,162,39,.5); display: grid; place-items: center; }
+.admin-scope .hero-logo img { width: 118px; height: 118px; object-fit: contain; border-radius: 50%; }
+.admin-scope .hero h1 { color: #fff; margin-bottom: .5rem; }
+.admin-scope .hero p { color: #d9cfb9; max-width: 620px; margin: 0 auto 1.2rem; }
+.admin-scope .hero-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+.admin-scope .kicker { display: inline-block; border: 1px solid rgba(201,162,39,.55); color: var(--gold-2); border-radius: 999px; padding: .25rem .8rem; font-size: .8rem; margin-bottom: .9rem; }
+.admin-scope .section { padding: 2.2rem 0; }
+.admin-scope .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.admin-scope .section-head h2 { margin: 0; }
+.admin-scope .usp { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; padding: 1rem 0; background: #fff; border-block: 1px solid var(--line); }
+.admin-scope .usp div { display: flex; gap: .5rem; align-items: center; font-size: .85rem; font-weight: 700; }
+.admin-scope .usp span { color: var(--gold); }
+.admin-scope .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; }
+.admin-scope .cat-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+.admin-scope .cat-card span { color: var(--muted); font-weight: 400; font-size: .8rem; }
+.admin-scope .prod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; }
+.admin-scope .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.admin-scope .card-media { position: relative; aspect-ratio: 3 / 4; background: var(--cream-2); }
+.admin-scope .card-media img { width: 100%; height: 100%; object-fit: cover; }
+.admin-scope .badge { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; background: rgba(15,13,11,.85); color: #fff; font-size: .7rem; padding: .15rem .5rem; border-radius: 999px; }
+.admin-scope .badge-sale { inset-inline-start: auto; inset-inline-end: 8px; background: var(--red); }
+.admin-scope .badge-out { inset-inline-start: auto; inset-inline-end: 8px; background: #6d6559; }
+.admin-scope .card-body { padding: .7rem; display: flex; flex-direction: column; gap: .2rem; }
+.admin-scope .card-title { font-weight: 700; font-size: .95rem; }
+.admin-scope .price { font-weight: 800; }
+.admin-scope .price s { color: var(--muted); font-weight: 400; font-size: .85rem; margin-inline-start: .35rem; }
+.admin-scope .pdp { display: grid; gap: 1.2rem; }
+.admin-scope .gallery-main { border-radius: var(--radius); overflow: hidden; background: var(--cream-2); border: 1px solid var(--line); }
+.admin-scope .gallery-main img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.admin-scope .thumbs { display: flex; gap: .5rem; margin-top: .5rem; overflow-x: auto; }
+.admin-scope .thumbs button { padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; width: 74px; flex: 0 0 auto; background: none; cursor: pointer; }
+.admin-scope .thumbs button.on { border-color: var(--gold); }
+.admin-scope .thumbs img { aspect-ratio: 1; object-fit: cover; }
+.admin-scope .opt-label { font-weight: 700; font-size: .9rem; display: block; margin: .9rem 0 .4rem; }
+.admin-scope .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.admin-scope .chip { position: relative; }
+.admin-scope .chip input { position: absolute; opacity: 0; inset: 0; }
+.admin-scope .chip span { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 44px; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.admin-scope .chip input:checked + span { border-color: var(--gold); background: #fdf6e3; }
+.admin-scope .chip input:disabled + span { color: #b3aa9a; text-decoration: line-through; background: #f2eee6; }
+.admin-scope .chip .swatch { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); margin-inline-end: .35rem; }
+.admin-scope .qty-row { display: flex; align-items: center; gap: .5rem; }
+.admin-scope .qty-row button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-weight: 800; cursor: pointer; }
+.admin-scope .qty-row input { width: 64px; height: 44px; text-align: center; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-weight: 700; }
+.admin-scope .note { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem; font-size: .9rem; }
+.admin-scope table.guide { width: 100%; border-collapse: collapse; font-size: .85rem; background: #fff; }
+.admin-scope table.guide th, .admin-scope table.guide td { border: 1px solid var(--line); padding: .45rem .5rem; text-align: center; }
+.admin-scope table.guide th { background: var(--cream-2); }
+.admin-scope .cart-line { display: grid; grid-template-columns: 76px 1fr auto; gap: .7rem; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .6rem; margin-bottom: .6rem; }
+.admin-scope .cart-line img { width: 76px; height: 96px; object-fit: cover; border-radius: 10px; }
+.admin-scope .totals { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem; }
+.admin-scope .totals div { display: flex; justify-content: space-between; padding: .25rem 0; }
+.admin-scope .totals .grand { border-top: 1px solid var(--line); margin-top: .4rem; padding-top: .5rem; font-weight: 800; font-size: 1.1rem; }
+.admin-scope .field { margin-bottom: .8rem; }
+.admin-scope .field label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: .3rem; }
+.admin-scope .field input, .admin-scope .field select, .admin-scope .field textarea { width: 100%; min-height: 46px; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; }
+.admin-scope .field textarea { min-height: 76px; }
+.admin-scope .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.admin-scope .pay-opt { display: flex; align-items: center; gap: .6rem; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: .7rem; margin-bottom: .5rem; font-weight: 700; cursor: pointer; }
+.admin-scope .pay-opt input { width: 20px; height: 20px; }
+.admin-scope .instapay-box { background: #fdf6e3; border: 1px dashed var(--gold); border-radius: 12px; padding: .8rem; margin-bottom: .6rem; }
+.admin-scope .form-error { color: var(--red); font-weight: 700; }
+.admin-scope .flash { background: #eaf6ee; border: 1px solid #b9dfc7; color: #14532d; padding: .6rem .8rem; border-radius: 10px; margin-bottom: .8rem; font-weight: 700; }
+.admin-scope .flash.err { background: #fdecec; border-color: #f0c2c2; color: #7f1d1d; }
+.admin-scope .footer { background: var(--ink); color: #cfc5b1; margin-top: 2rem; padding: 1.8rem 0 1rem; font-size: .88rem; }
+.admin-scope .footer h4 { color: #fff; font-size: .95rem; }
+.admin-scope .footer a { color: #e6dcc6; }
+.admin-scope .footer-cols { display: grid; grid-template-columns: 1fr; gap: 1.2rem; }
+.admin-scope .dev-credit { border-top: 1px solid rgba(255,255,255,.12); margin-top: 1.2rem; padding-top: .8rem; text-align: center; font-size: .8rem; color: #b9ae98; }
+.admin-scope .admin-top { background: var(--ink); color: #fff; }
+.admin-scope .admin-top .wrap { display: flex; align-items: center; gap: .7rem; min-height: 58px; flex-wrap: wrap; }
+.admin-scope .admin-top img { width: 36px; height: 36px; object-fit: contain; border-radius: 50%; background: #000; }
+.admin-scope .admin-top .spacer { margin-inline-start: auto; }
+.admin-scope .admin-nav { background: var(--ink-2); overflow-x: auto; }
+.admin-scope .admin-nav .wrap { display: flex; gap: .1rem; }
+.admin-scope .admin-nav a { color: #b9ae98; padding: .6rem .7rem; font-size: .85rem; font-weight: 700; white-space: nowrap; border-bottom: 2px solid transparent; }
+.admin-scope .admin-nav a.on { color: var(--gold-2); border-bottom-color: var(--gold); }
+.admin-scope .admin-main { padding: 1rem 0 3rem; }
+.admin-scope .panel { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+.admin-scope .panel h2 { font-size: 1.05rem; }
+.admin-scope .panel-grid { display: grid; gap: 1rem; }
+.admin-scope .kv { display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; margin: 0; }
+.admin-scope .kv dt { color: var(--muted); font-size: .85rem; }
+.admin-scope .kv dd { margin: 0; font-weight: 700; }
+.admin-scope .admin-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.admin-scope .admin-table th, .admin-scope .admin-table td { padding: .5rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: middle; }
+.admin-scope .admin-table img { width: 44px; height: 56px; object-fit: cover; border-radius: 8px; }
+.admin-scope .row-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+.admin-scope .pill { display: inline-block; font-size: .75rem; font-weight: 700; padding: .12rem .55rem; border-radius: 999px; background: #eee9df; color: #4a4235; }
+.admin-scope .pill-new { background: #e3eefc; color: #1d4ed8; }
+.admin-scope .pill-paid { background: #dcf5e6; color: #14663c; }
+.admin-scope .pill-await { background: #fbf0cf; color: #7a5b06; }
+.admin-scope .pill-cod { background: #eee9df; color: #4a4235; }
+.admin-scope .img-grid { display: flex; gap: .4rem; flex-wrap: wrap; }
+.admin-scope .img-grid figure { margin: 0; width: 74px; }
+.admin-scope .img-grid img { width: 74px; height: 94px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.admin-scope .text-row { border-bottom: 1px solid var(--line); padding: .5rem 0; }
+.admin-scope .text-row code { font-size: .72rem; color: var(--muted); display: block; }
+.admin-scope .text-fields { display: grid; grid-template-columns: 1fr; gap: .4rem; }
+.admin-scope .zones-table input, .admin-scope .zones-table textarea { width: 100%; }
+.admin-scope .sticker-bar { position: sticky; top: 0; background: var(--ink); color: #fff; padding: .6rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; z-index: 5; }
+.admin-scope .sheet { width: 100mm; min-height: 150mm; margin: 10px auto; background: #fff; color: #000; padding: 4mm; display: flex; flex-direction: column; justify-content: space-between; gap: 2mm;
+  position: static; inset: auto; transform: none; border-radius: 0; max-height: none; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.admin-scope .sheet .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.2mm solid #000; padding-bottom: 2mm; }
+.admin-scope .sheet .brand { font-weight: 900; font-size: 6mm; display: flex; gap: 2mm; align-items: center; }
+.admin-scope .sheet .brand > div { display: flex; flex-direction: column; align-items: flex-start; gap: .6mm; }
+.admin-scope .sheet .brand small { display: block; }
+.admin-scope .sheet .brand img { width: 11mm; height: 11mm; object-fit: contain; border-radius: 50%; }
+.admin-scope .sheet .brand small { display: block; font-size: 3mm; font-weight: 400; }
+.admin-scope .sheet .tag { border: .4mm solid #000; border-radius: 1mm; padding: .6mm 2mm; font-size: 3mm; font-weight: 700; }
+.admin-scope .sheet .num { display: flex; justify-content: space-between; font-size: 3.4mm; }
+.admin-scope .sheet .num strong { font-size: 4.6mm; }
+.admin-scope .sheet .to { border: .6mm solid #000; border-radius: 2mm; padding: 3mm; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+.admin-scope .sheet .to .name { font-size: 6mm; font-weight: 700; }
+.admin-scope .sheet .to .phone { font-size: 5.2mm; font-weight: 700; direction: ltr; text-align: start; }
+.admin-scope .sheet .to .addr { font-size: 4mm; margin-top: 1mm; }
+.admin-scope .sheet .to .gov { font-size: 4.2mm; font-weight: 700; }
+.admin-scope .sheet .items { border-top: .3mm dashed #666; padding-top: 1.4mm; }
+.admin-scope .sheet .items ul { list-style: none; margin: 0; padding: 0; }
+.admin-scope .sheet .items li { display: flex; gap: 2mm; font-size: 4mm; }
+.admin-scope .sheet .items .li-name { flex: 1; }
+.admin-scope .sheet .total { display: flex; justify-content: space-between; align-items: center; border: .6mm solid #000; border-radius: 2mm; padding: 2mm 3mm; }
+.admin-scope .sheet .total .amt { font-size: 9mm; font-weight: 900; white-space: nowrap; }
+.admin-scope .sheet .foot { display: flex; justify-content: space-between; border-top: .3mm solid #000; padding-top: 1.4mm; font-size: 3mm; }
+@media print {
+  .admin-scope .sticker-bar, .admin-scope .nav, .admin-scope .topbar, .admin-scope .header, .admin-scope .footer { display: none !important; }
+  .admin-scope .sheet { margin: 0; box-shadow: none; }
+}
+@media (min-width: 700px) {
+  .admin-scope .cat-grid { grid-template-columns: repeat(4, 1fr); }
+  .admin-scope .prod-grid { grid-template-columns: repeat(3, 1fr); }
+  .admin-scope .pdp { grid-template-columns: 1fr 1fr; align-items: start; }
+  .admin-scope .footer-cols { grid-template-columns: repeat(3, 1fr); }
+  .admin-scope .panel-grid { grid-template-columns: 1fr 1fr; }
+  .admin-scope .text-fields { grid-template-columns: 1fr 1fr; }
+  .admin-scope .usp { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 1000px) {
+  .admin-scope .prod-grid { grid-template-columns: repeat(4, 1fr); }
+  .admin-scope .cart-checkout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem; align-items: start; }
+}
+@media (max-width: 620px) {
+  .admin-scope .admin-table.stack { display: block; }
+  .admin-scope .admin-table.stack thead { display: none; }
+  .admin-scope .admin-table.stack tbody { display: block; }
+  .admin-scope .admin-table.stack tr { display: block; border: 1px solid var(--line); border-radius: 12px; padding: .55rem .7rem; margin-bottom: .6rem; background: #fff; }
+  .admin-scope .admin-table.stack td { display: flex; align-items: center; justify-content: space-between; gap: .8rem; border: 0; padding: .2rem 0; text-align: end; }
+  .admin-scope .admin-table.stack td::before { content: attr(data-label); color: var(--muted); font-size: .78rem; flex: 0 0 auto; }
+  .admin-scope .admin-table.stack td:not([data-label])::before { content: none; }
+  .admin-scope .admin-table.stack td img { width: 56px; height: 70px; }
+  .admin-scope .admin-table.stack td.cell-actions { display: block; padding-top: .45rem; }
+  .admin-scope .admin-table.stack td.cell-actions .row-actions { justify-content: flex-end; }
+}

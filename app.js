@@ -1880,12 +1880,27 @@
   // ---------- router ----------
   // ---------- site lock: nothing renders before the password is entered ----------
   var GATE_KEY = 's2k_gate_v1';
-  var SEED_DEV_KEY = 's2k_seed_dev_v1';
-  var SEED_DEV_DAYS = 30;
+  var SEED_DEV_KEY = 's2k_seed_dev_v2';
+  var SEED_DEV_MIN = 15;
   var LOCAL_H = '';
+  var LOCAL_EXP = 0;
+  var RELOCK_TIMER = 0;
+  function devExpired() { return LOCAL_EXP > 0 && Date.now() >= LOCAL_EXP; }
+  function relockNow() {
+    clearDevSeed();
+    var app = document.getElementById('app');
+    if (app) app.textContent = '';
+    location.reload();
+  }
+  function armRelock() {
+    clearTimeout(RELOCK_TIMER);
+    if (!LOCAL_EXP) return;
+    RELOCK_TIMER = setTimeout(relockNow, Math.max(0, LOCAL_EXP - Date.now()));
+  }
   function saveDevSeed(seed, pass) {
     try {
-      localStorage.setItem(SEED_DEV_KEY, JSON.stringify({ h: gateHash(pass), exp: Date.now() + SEED_DEV_DAYS * 86400000, seed: seed }));
+      LOCAL_EXP = Date.now() + SEED_DEV_MIN * 60000;
+      localStorage.setItem(SEED_DEV_KEY, JSON.stringify({ h: gateHash(pass), exp: LOCAL_EXP, iv: window.S2K_ENC.iv, seed: seed }));
     } catch (e) {}
   }
   function readDevSeed() {
@@ -1893,13 +1908,16 @@
       var raw = localStorage.getItem(SEED_DEV_KEY);
       if (!raw) return null;
       var o = JSON.parse(raw);
-      if (!o || !o.seed || !o.exp || o.exp < Date.now()) { localStorage.removeItem(SEED_DEV_KEY); return null; }
+      if (!o || !o.seed || o.iv !== window.S2K_ENC.iv || !Number.isFinite(o.exp) || o.exp <= Date.now() || o.exp > Date.now() + SEED_DEV_MIN * 60000) { localStorage.removeItem(SEED_DEV_KEY); return null; }
       LOCAL_H = String(o.h || '');
+      LOCAL_EXP = Number(o.exp) || 0;
       return o.seed;
     } catch (e) { return null; }
   }
   function clearDevSeed() {
     LOCAL_H = '';
+    LOCAL_EXP = 0;
+    clearTimeout(RELOCK_TIMER);
     try { localStorage.removeItem(SEED_DEV_KEY); } catch (e) {}
     try { localStorage.removeItem(GATE_KEY); } catch (e) {}
     try { sessionStorage.removeItem('s2k_seed_v1'); } catch (e) {}
@@ -1914,7 +1932,7 @@
     var st = DB.settings || {};
     if (st.sitePassHash) return String(st.sitePassHash);
     if (st.sitePass) return gateHash(st.sitePass);
-    return gateHash('saeidy2026');
+    return '';
   }
   function gatePass() { return gateTarget(); }
   function gateOpen() { try { return localStorage.getItem(GATE_KEY) === gateTarget(); } catch (e) { return false; } }
@@ -1958,6 +1976,7 @@
   }
 
   function render() {
+    if (window.S2K_ENC && devExpired()) { relockNow(); return; }
     var parts = parseHash();
     var glang = parts[0] === 'en' ? 'en' : 'ar';
     if (!gateOpen()) {
@@ -2060,6 +2079,7 @@
     cart = loadCart();
     if (window.S2K_ENC) {
       try {
+        armRelock();
         if (LOCAL_H && LOCAL_H !== gateTarget()) {
           clearDevSeed();
           if (!sessionStorage.getItem('s2k_relock')) { sessionStorage.setItem('s2k_relock', '1'); location.reload(); return; }
@@ -2068,12 +2088,17 @@
       } catch (e) {}
     }
     window.addEventListener('hashchange', render);
+    if (window.S2K_ENC) {
+      window.addEventListener('pageshow', function () { if (devExpired()) relockNow(); });
+      window.addEventListener('storage', function (e) {
+        if (e.key === SEED_DEV_KEY && !e.newValue && LOCAL_EXP) relockNow();
+      });
+    }
     render();
   }
   function startEncrypted() {
-    var cached = null;
-    try { cached = sessionStorage.getItem('s2k_seed_v1'); } catch (e) {}
-    if (cached) { try { SEED = JSON.parse(cached); boot(); return; } catch (e) {} }
+    try { sessionStorage.removeItem('s2k_seed_v1'); } catch (e) {}
+    try { localStorage.removeItem('s2k_seed_dev_v1'); } catch (e) {}
     var devSeed = readDevSeed();
     if (devSeed) { SEED = devSeed; boot(); return; }
     function lockLang() { return (location.hash || '').indexOf('#/en') === 0 ? 'en' : 'ar'; }
@@ -2092,7 +2117,6 @@
         if (btn) { btn.disabled = true; btn.textContent = '...'; }
         decryptSeed(v).then(function (seed) {
           SEED = seed;
-          try { sessionStorage.setItem('s2k_seed_v1', JSON.stringify(seed)); } catch (err) {}
           saveDevSeed(seed, v);
           try { sessionStorage.removeItem('s2k_relock'); } catch (err) {}
           boot();

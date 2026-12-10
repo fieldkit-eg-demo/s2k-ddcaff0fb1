@@ -1880,6 +1880,30 @@
   // ---------- router ----------
   // ---------- site lock: nothing renders before the password is entered ----------
   var GATE_KEY = 's2k_gate_v1';
+  var SEED_DEV_KEY = 's2k_seed_dev_v1';
+  var SEED_DEV_DAYS = 30;
+  var LOCAL_H = '';
+  function saveDevSeed(seed, pass) {
+    try {
+      localStorage.setItem(SEED_DEV_KEY, JSON.stringify({ h: gateHash(pass), exp: Date.now() + SEED_DEV_DAYS * 86400000, seed: seed }));
+    } catch (e) {}
+  }
+  function readDevSeed() {
+    try {
+      var raw = localStorage.getItem(SEED_DEV_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.seed || !o.exp || o.exp < Date.now()) { localStorage.removeItem(SEED_DEV_KEY); return null; }
+      LOCAL_H = String(o.h || '');
+      return o.seed;
+    } catch (e) { return null; }
+  }
+  function clearDevSeed() {
+    LOCAL_H = '';
+    try { localStorage.removeItem(SEED_DEV_KEY); } catch (e) {}
+    try { localStorage.removeItem(GATE_KEY); } catch (e) {}
+    try { sessionStorage.removeItem('s2k_seed_v1'); } catch (e) {}
+  }
   function gateHash(v) {
     var h = 5381;
     v = String(v || '');
@@ -1916,7 +1940,11 @@
     var go = function (e) {
       if (e) e.preventDefault();
       var v = (document.getElementById('gate-pass') || {}).value || '';
-      if (gateHash(v) === gateTarget()) { gateSetTarget(gateTarget()); render(); }
+      if (gateHash(v) === gateTarget()) {
+        gateSetTarget(gateTarget());
+        try { if (SEED) saveDevSeed(SEED, v); } catch (e) {}
+        render();
+      }
       else {
         var er = document.getElementById('gate-err');
         if (er) { er.textContent = t(lang, 'lock_wrong'); er.classList.remove('hide'); }
@@ -2030,7 +2058,15 @@
     S = SEED.strings || {};
     DB = loadDb();
     cart = loadCart();
-    if (window.S2K_ENC) { try { gateSetTarget(gateTarget()); } catch (e) {} }
+    if (window.S2K_ENC) {
+      try {
+        if (LOCAL_H && LOCAL_H !== gateTarget()) {
+          clearDevSeed();
+          if (!sessionStorage.getItem('s2k_relock')) { sessionStorage.setItem('s2k_relock', '1'); location.reload(); return; }
+        }
+        gateSetTarget(gateTarget());
+      } catch (e) {}
+    }
     window.addEventListener('hashchange', render);
     render();
   }
@@ -2038,6 +2074,8 @@
     var cached = null;
     try { cached = sessionStorage.getItem('s2k_seed_v1'); } catch (e) {}
     if (cached) { try { SEED = JSON.parse(cached); boot(); return; } catch (e) {} }
+    var devSeed = readDevSeed();
+    if (devSeed) { SEED = devSeed; boot(); return; }
     function lockLang() { return (location.hash || '').indexOf('#/en') === 0 ? 'en' : 'ar'; }
     function paintLock() {
       var lang = lockLang();
@@ -2055,6 +2093,8 @@
         decryptSeed(v).then(function (seed) {
           SEED = seed;
           try { sessionStorage.setItem('s2k_seed_v1', JSON.stringify(seed)); } catch (err) {}
+          saveDevSeed(seed, v);
+          try { sessionStorage.removeItem('s2k_relock'); } catch (err) {}
           boot();
         }).catch(function () {
           var L = LOCK_TXT[lang] || LOCK_TXT.ar;
@@ -2085,7 +2125,8 @@
     gateSet: gateSet, gatePass: gatePass, gateHash: gateHash, gateTarget: gateTarget, gateSetTarget: gateSetTarget,
     phoneText: phoneText, phoneLink: phoneLink, digitsOf: digitsOf, szLabel: szLabel,
     strings: function () { return S; },
-    encrypted: !!window.S2K_ENC, reencryptSeed: encryptSeedJs
+    encrypted: !!window.S2K_ENC, reencryptSeed: encryptSeedJs,
+    lockDevice: function () { clearDevSeed(); location.hash = '#/ar'; location.reload(); }
   };
 
   if (SEED) boot();
